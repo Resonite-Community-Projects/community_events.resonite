@@ -47,7 +47,7 @@ def create_community(tags, private_channel_id=None):
 class TestDiscordEventTagging:
 
     # Test Case 1: Public-only community
-    def test_public_only_community_no_private_channel(self):
+    def test_public_only_community_no_private_channel_event_with_channel(self):
         community = create_community(tags='public')
         event = create_event(channel_id='123')
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
@@ -65,25 +65,66 @@ class TestDiscordEventTagging:
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
         assert event_visibility == 'public'
 
+    def test_public_only_community_no_private_channel_event_without_channel(self):
+        community = create_community(tags='public')
+        event = create_event(channel_id=None)
+        event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
+        assert event_visibility == 'public'
+
     # Test Case 2: Private-only community
-    def test_private_only_community(self):
+    def test_private_only_community_no_private_channel_event_with_channel(self):
         community = create_community(tags='private')
         event = create_event(channel_id='123')
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
         assert event_visibility == 'private'
 
-    def test_private_only_community_with_private_channel_id(self):
+    def test_private_only_community_event_in_private_channel(self):
         community = create_community(tags='private', private_channel_id='999')
         event = create_event(channel_id='999')
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
         assert event_visibility == 'private'
 
-    # Test Case 3: Mixed community (both public and private)
-    def test_mixed_community_no_private_channel_configured(self):
+    def test_private_only_community_event_not_in_private_channel(self):
+        community = create_community(tags='private', private_channel_id='999')
+        event = create_event(channel_id='123')
+        event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
+        assert event_visibility == 'private'
+
+    def test_private_only_community_no_private_channel_event_without_channel(self):
+        community = create_community(tags='private')
+        event = create_event(channel_id=None)
+        event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
+        assert event_visibility == 'private'
+
+    def test_private_only_community_private_channel_configured_event_without_channel(self):
+        community = create_community(tags='private', private_channel_id='999')
+        event = create_event()
+        event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
+        assert event_visibility == 'private'
+
+    # Test Case 3: Mixed community (both public and private), private channel not configured
+    def test_mixed_community_no_private_channel_event_with_channel(self):
         community = create_community(tags='public,private')
         event = create_event(channel_id='123')
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
-        assert event_visibility == 'public'
+        assert event_visibility == 'private'
+
+    def test_mixed_community_no_private_channel_event_without_channel(self):
+        community = create_community(tags='public,private')
+        event = create_event(channel_id=None)
+        event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
+        assert event_visibility == 'private'
+
+    def test_mixed_community_no_private_channel_tag_order(self):
+        community1 = create_community(tags='public,private')
+        community2 = create_community(tags='private,public')
+        event = create_event(channel_id='123')
+        event_visibility_1 = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community1)
+        event_visibility_2 = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community2)
+        assert event_visibility_1 == event_visibility_2, "Tag order should not affect the result"
+        assert event_visibility_2 == 'private', "Both should be private as they have both tags and event is not in private channel"
+
+    # Test Case 4: Mixed community (both public and private), private channel configured
 
     def test_mixed_community_event_in_private_channel(self):
         community = create_community(tags='public,private', private_channel_id='999')
@@ -97,35 +138,34 @@ class TestDiscordEventTagging:
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
         assert event_visibility == 'public'
 
-    # Test Case 4: Events with no channel_id
-    def test_event_without_channel_id_public_community(self):
-        community = create_community(tags='public')
-        event = create_event(channel_id=None)
-        event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
-        assert event_visibility == 'public'
-
-    def test_event_without_channel_id_private_community(self):
-        community = create_community(tags='private')
-        event = create_event(channel_id=None)
-        event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
-        assert event_visibility == 'private'
-
-    def test_event_without_channel_id_mixed_community(self):
-        community = create_community(tags='public,private')
-        event = create_event(channel_id=None)
+    def test_mixed_community_private_channel_configured_event_without_channel(self):
+        community = create_community(tags='public,private', private_channel_id='999')
+        event = create_event()
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
         assert event_visibility == 'public'
 
     # Test Case 5: Edge cases
-    def test_tags_with_spaces_public(self):
+    def test_tags_with_spaces_no_private_channel_event_with_channel(self):
         community = create_community(tags='public, private')
+        event = create_event(channel_id='123')
+        event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
+        assert event_visibility == 'private'
+
+    def test_tags_with_spaces_event_in_private_channel(self):
+        community = create_community(tags='public, private', private_channel_id='999')
+        event = create_event(channel_id='999')
+        event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
+        assert event_visibility == 'private'
+
+    def test_tags_with_spaces_event_not_in_private_channel(self):
+        community = create_community(tags='public, private', private_channel_id='999')
         event = create_event(channel_id='123')
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
         assert event_visibility == 'public'
 
-    def test_tags_with_spaces_private(self):
-        community = create_community(tags='public, private', private_channel_id='999')
-        event = create_event(channel_id='999')
+    def test_tags_with_capitals(self):
+        community = create_community(tags='public,Private')
+        event = create_event(channel_id='123')
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
         assert event_visibility == 'private'
 
@@ -134,15 +174,6 @@ class TestDiscordEventTagging:
         event = create_event(channel_id='123')
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
         assert event_visibility == 'private'
-
-    def test_tags_in_different_order(self):
-        community1 = create_community(tags='public,private')
-        community2 = create_community(tags='private,public')
-        event = create_event(channel_id='123')
-        event_visibility_1 = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community1)
-        event_visibility_2 = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community2)
-        assert event_visibility_1 == event_visibility_2, "Tag order should not affect the result"
-        assert event_visibility_2 == 'public', "Both should be public as they have both tags and event is not in private channel"
 
     def test_channel_id_string_vs_int(self):
         community = create_community(tags='public', private_channel_id=999)
@@ -153,6 +184,18 @@ class TestDiscordEventTagging:
     def test_private_channel_id_string_vs_int(self):
         community = create_community(tags='public', private_channel_id='999')
         event = create_event(channel_id=999)
+        event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
+        assert event_visibility == 'private'
+
+    def test_private_channel_id_with_spaces(self):
+        community = create_community(tags='public,private', private_channel_id='999 ')
+        event = create_event(channel_id='999')
+        event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
+        assert event_visibility == 'private'
+
+    def test_private_channel_id_invalid(self):
+        community = create_community(tags='public,private', private_channel_id='my-channel')
+        event = create_event(channel_id='123')
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
         assert event_visibility == 'private'
 

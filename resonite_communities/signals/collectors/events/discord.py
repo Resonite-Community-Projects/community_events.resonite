@@ -126,10 +126,10 @@ class DiscordEventsCollector(EventsCollector, commands.Cog):
             - If community is EXPLICITLY public-only (no 'private' tag) -> 'public'
             - Otherwise (mixed communities, private-only, or unconfigured) -> 'private' (secure default)
         """
-        private_channel_id = str(community.config.get('private_channel_id')) if community.config.get('private_channel_id') else None
+        private_channel_id = str(community.config.get('private_channel_id')).strip() if community.config.get('private_channel_id') else None
         event_channel_id = str(event.channel_id) if event.channel_id else None
 
-        community_tags = community.tags.split(',')
+        community_tags = [tag.strip().lower() for tag in community.tags.split(',')]
 
         # If event is explicitly in the configured private channel, it's private.
         if event_channel_id and private_channel_id == event_channel_id:
@@ -140,9 +140,9 @@ class DiscordEventsCollector(EventsCollector, commands.Cog):
             return 'public'
 
         # Community has both 'private' AND 'public' tags, AND
-        #       (event has no audio channel OR its audio channel ID is NOT the one configured as "private").
+        #       valid private channel ID is configured (events in it is already returned above)
         if 'public' in community_tags and 'private' in community_tags and \
-            (event_channel_id is None or event_channel_id != private_channel_id):
+            private_channel_id and private_channel_id.isdigit():
             return 'public'
 
         # Secure default: private for all other cases
