@@ -58,9 +58,11 @@ class DiscordEventsCollector(EventsCollector, commands.Cog):
                 if self.ad_bot and not community.ad_bot_configured:
                         ad_bot_configured = True
                 # FIXME: Remove this test when removing AD_DISCORD_BOT_TOKEN
-                if self.ad_bot and 'private' not in (community.tags or '').split(','):
+                community_tags = [tag.strip().lower() for tag in (community.tags or '').split(',')]
+                ad_bot_guild_ids = [str(guild.id) for guild in self.services.discord.ad_bot.guilds]
+                if self.ad_bot and 'private' not in community_tags:
                     continue
-                elif not self.ad_bot and 'private' in (community.tags or '').split(','):
+                elif not self.ad_bot and 'private' in community_tags and external_id in ad_bot_guild_ids:
                     continue
 
                 community.ad_bot_configured = ad_bot_configured

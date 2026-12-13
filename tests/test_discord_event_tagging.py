@@ -1,6 +1,7 @@
 import sys
+import asyncio
 from datetime import datetime, timezone
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, AsyncMock
 from uuid import uuid4
 
 from easydict import EasyDict
@@ -198,6 +199,141 @@ class TestDiscordEventTagging:
         event = create_event(channel_id='123')
         event_visibility = DiscordEventsCollector(config=None, services=None, scheduler=None).determine_event_visibility(event, community)
         assert event_visibility == 'private'
+
+
+def create_guild(guild_id=1):
+    return MagicMock(id=guild_id, icon=None, description=None)
+
+def update_communities(monkeypatch, communities, main_bot_guilds, ad_bot_guilds, ad_bot):
+    monkeypatch.setattr(Community, 'find', AsyncMock(return_value=communities if isinstance(communities, list) else [communities]))
+    monkeypatch.setattr(Community, 'update', AsyncMock())
+    services = MagicMock()
+    services.discord.bot.guilds = main_bot_guilds
+    services.discord.ad_bot.guilds = ad_bot_guilds
+    collector = DiscordEventsCollector(config=None, services=services, scheduler=None, ad_bot=ad_bot)
+    asyncio.run(collector.update_communities())
+    return collector.communities
+class TestDiscordEventRouting:
+
+    # Test Case 0: Public Only community
+    def test_public_only_community_main_bot_only(self, monkeypatch):
+        community = create_community(tags='public')
+        community.external_id = '1'
+        guild = create_guild()
+        main_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[], ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[], ad_bot=True)
+        assert main_bot_communities == [community]
+        assert ad_bot_communities == []
+
+    def test_public_only_community_ad_bot_only(self, monkeypatch):
+        community = create_community(tags='public')
+        community.external_id = '1'
+        guild = create_guild()
+        main_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[], ad_bot_guilds=[guild], ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[], ad_bot_guilds=[guild], ad_bot=True)
+        assert main_bot_communities == []
+        assert ad_bot_communities == []
+
+    def test_public_only_community_both_bots(self, monkeypatch):
+        community = create_community(tags='public')
+        community.external_id = '1'
+        guild = create_guild()
+        main_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[guild], ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[guild], ad_bot=True)
+        assert main_bot_communities == [community]
+        assert ad_bot_communities == []
+
+    # Test Case 1: Private Only community
+    def test_private_only_community_main_bot_only(self, monkeypatch):
+        community = create_community(tags='private')
+        community.external_id = '1'
+        guild = create_guild()
+        main_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[], ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[], ad_bot=True)
+        assert main_bot_communities == [community]
+        assert ad_bot_communities == []
+
+    def test_private_only_community_ad_bot_only(self, monkeypatch):
+        community = create_community(tags='private')
+        community.external_id = '1'
+        guild = create_guild()
+        main_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[], ad_bot_guilds=[guild], ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[], ad_bot_guilds=[guild], ad_bot=True)
+        assert main_bot_communities == []
+        assert ad_bot_communities == [community]
+
+    def test_private_only_community_both_bots(self, monkeypatch):
+        community = create_community(tags='private')
+        community.external_id = '1'
+        guild = create_guild()
+        main_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[guild], ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[guild], ad_bot=True)
+        assert main_bot_communities == []
+        assert ad_bot_communities == [community]
+
+    # Test Case 2: Mixed community
+    def test_mixed_community_main_bot_only(self, monkeypatch):
+        community = create_community(tags='public,private')
+        community.external_id = '1'
+        guild = create_guild()
+        main_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[], ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[], ad_bot=True)
+        assert main_bot_communities == [community]
+        assert ad_bot_communities == []
+
+    def test_mixed_community_ad_bot_only(self, monkeypatch):
+        community = create_community(tags='public,private')
+        community.external_id = '1'
+        guild = create_guild()
+        main_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[], ad_bot_guilds=[guild], ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[], ad_bot_guilds=[guild], ad_bot=True)
+        assert main_bot_communities == []
+        assert ad_bot_communities == [community]
+
+    def test_mixed_community_both_bots(self, monkeypatch):
+        community = create_community(tags='public,private')
+        community.external_id = '1'
+        guild = create_guild()
+        main_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[guild], ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[guild], ad_bot=True)
+        assert main_bot_communities == []
+        assert ad_bot_communities == [community]
+
+    # Test Case 3: Edge cases
+    def test_tags_with_spaces_both_bots(self, monkeypatch):
+        community = create_community(tags='public, private')
+        community.external_id = '1'
+        guild = create_guild()
+        main_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[guild], ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[guild], ad_bot=True)
+        assert main_bot_communities == []
+        assert ad_bot_communities == [community]
+
+    def test_tags_with_capitals_both_bots(self, monkeypatch):
+        community = create_community(tags='public,Private')
+        community.external_id = '1'
+        guild = create_guild()
+        main_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[guild], ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, community, main_bot_guilds=[guild], ad_bot_guilds=[guild], ad_bot=True)
+        assert main_bot_communities == []
+        assert ad_bot_communities == [community]
+
+    def test_every_community_is_collected_exactly_once(self, monkeypatch):
+        public_main = create_community(tags='public')
+        public_main.external_id = '1'
+        private_main = create_community(tags='private')
+        private_main.external_id = '2'
+        private_both = create_community(tags='private')
+        private_both.external_id = '3'
+        private_ad = create_community(tags='private')
+        private_ad.external_id = '4'
+        communities = [public_main, private_main, private_both, private_ad]
+        main_bot_guilds = [create_guild(1), create_guild(2), create_guild(3)]
+        ad_bot_guilds = [create_guild(3), create_guild(4)]
+        main_bot_communities = update_communities(monkeypatch, communities, main_bot_guilds, ad_bot_guilds, ad_bot=False)
+        ad_bot_communities = update_communities(monkeypatch, communities, main_bot_guilds, ad_bot_guilds, ad_bot=True)
+        assert main_bot_communities == [public_main, private_main]
+        assert ad_bot_communities == [private_both, private_ad]
 
 @freeze_time("2023-10-6T18:00:00+00:00")
 class TestDiscordIsCancel:
