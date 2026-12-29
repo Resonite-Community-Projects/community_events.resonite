@@ -17,9 +17,17 @@ class CommunityPlatform(CEEnum):
     TWITCH = 'TWITCH'
     JSON = 'JSON'
     JSON_COMMUNITY_EVENT = 'JSON_COMMUNITY_EVENT'
+    ICS = 'ICS'
 
-events_platforms = [CommunityPlatform.DISCORD, CommunityPlatform.JSON, CommunityPlatform.JSON_COMMUNITY_EVENT]
-streams_platforms = [CommunityPlatform.TWITCH]
+events_platforms = [
+    CommunityPlatform.DISCORD,
+    CommunityPlatform.JSON,
+    CommunityPlatform.JSON_COMMUNITY_EVENT,
+    CommunityPlatform.ICS,
+]
+streams_platforms = [
+    CommunityPlatform.TWITCH,
+]
 
 class Community(BaseModel, table=True):
     __table_args__ = (UniqueConstraint("external_id", "platform"),)

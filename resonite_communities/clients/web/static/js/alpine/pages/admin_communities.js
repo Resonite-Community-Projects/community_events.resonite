@@ -399,6 +399,7 @@ async function getCommunityForm(action, communityId = null, communityType = null
         formOptions = `
         <option ${platformValue === 'DISCORD' ? 'selected' : ''}>Discord</option>
         <option ${platformValue === 'JSON' ? 'selected' : ''}>JSON</option>
+        <option ${platformValue === 'ICS' ? 'selected' : ''}>ICS</option>
         <option ${platformValue === 'JSON_COMMUNITY_EVENT' ? 'selected' : ''}>JSON Community Event</option>
         `
 
@@ -423,6 +424,15 @@ async function getCommunityForm(action, communityId = null, communityType = null
                 <label class="label">Server URL</label>
                 <div class="control">
                     <input name="events_url" class="input" type="text" value="${eventsURLValue}" placeholder="Server URL">
+                </div>
+            </div>
+            `
+        } else if (platformValue === 'ICS') {
+            formCommunityConfiguration = `
+            <div class="field">
+                <label class="label">Feed URL</label>
+                <div class="control">
+                    <input name="events_url" class="input" type="text" value="${eventsURLValue}" placeholder="Feed URL">
                 </div>
             </div>
             `

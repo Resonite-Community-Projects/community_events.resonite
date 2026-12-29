@@ -42,6 +42,8 @@ deprecated = "^1.2.18"
 paramiko = "^3.5.1"
 apachelogs = "^0.6.1"
 fastapi-versionizer = "^4.0.2"
+recurring-ical-events = "^3.8.2"
+alembic-postgresql-enum = "^1.10.0"
 
 [tool.poetry.scripts]
 web_client = "resonite_communities.clients.web.app:run"

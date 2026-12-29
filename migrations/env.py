@@ -6,6 +6,8 @@ from sqlalchemy import pool
 
 from alembic import context
 
+import alembic_postgresql_enum
+
 from resonite_communities.models.base import BaseModel as AppModel
 from resonite_communities.auth.db import BaseModel as FastAPIUserModel
 
