@@ -8,7 +8,7 @@ re_cloudx_url_match_compiled = re.compile('(http|https):\/\/cloudx.azurewebsites
 re_url_match_compiled = re.compile('((?:http|https):\/\/[\w_-]+(?:(?:\.[\w_-]+)+)[\w.,@?^=%&:\/~+#-]*[\w@?^=%&\/~+#-])')
 re_discord_timestamp_match_compiled = re.compile('<t:(.*?)>')
 
-def format_datetime(value, format="%d %b %I:%M %p"):
+def format_datetime(value, format="%d %b %Y %I:%M %p"):
     if not value:
         return ""
     if isinstance(value, datetime):

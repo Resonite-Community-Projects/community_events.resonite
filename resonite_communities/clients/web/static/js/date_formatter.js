@@ -8,7 +8,7 @@ function formatDatesOnLoad() {
 
     const dates_start = document.querySelectorAll(".date .start");
     dates_start.forEach((date_start) => {
-        const parsed_date = new Date(Date.parse(date_start.innerHTML + " " + new Date().getFullYear() + " UTC"));
+        const parsed_date = new Date(Date.parse(date_start.innerHTML + " UTC"));
         date_start.innerText = parsed_date.toLocaleDateString(
             'en-us', {
                 weekday: "short",
@@ -22,7 +22,7 @@ function formatDatesOnLoad() {
 
     const dates_end = document.querySelectorAll(".date .end");
     dates_end.forEach((date_end) => {
-        const parsed_date = new Date(Date.parse(date_end.innerHTML + " " + new Date().getFullYear() + " UTC"));
+        const parsed_date = new Date(Date.parse(date_end.innerHTML + " UTC"));
         date_end.innerText = parsed_date.toLocaleDateString(
             'en-us', {
                 weekday: "short",
