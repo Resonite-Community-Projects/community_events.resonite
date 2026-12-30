@@ -14,4 +14,7 @@ COPY resonite_communities resonite_communities
 
 RUN poetry install
 
+ARG GIT_COMMIT=""
+ENV GIT_COMMIT=$GIT_COMMIT
+
 COPY . .

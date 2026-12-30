@@ -1,6 +1,6 @@
 {% extends "admin/base.html" %}
     {% block alpine_components_head %}
-    <script defer src="/static/js/alpine/pages/admin_metrics.js"></script>
+    <script defer src="/static/js/alpine/pages/admin_metrics.js?v={{ static_version }}"></script>
     {% endblock %}
     {% block extended_head %}
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>

@@ -37,9 +37,9 @@
     </style>
 {% endblock %}
 {% block alpine_components_head %}
-    <script defer src="/static/js/alpine/pages/index.js"></script>
-    <script defer src="/static/js/alpine/info_toggle.js"></script>
-    <script defer src="/static/js/alpine/copy_facet_url.js"></script>
+    <script defer src="/static/js/alpine/pages/index.js?v={{ static_version }}"></script>
+    <script defer src="/static/js/alpine/info_toggle.js?v={{ static_version }}"></script>
+    <script defer src="/static/js/alpine/copy_facet_url.js?v={{ static_version }}"></script>
 {% endblock %}
 {% block hero_foot %}
         <div class="hero-foot">

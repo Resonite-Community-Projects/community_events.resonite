@@ -1,9 +1,13 @@
+import os
+import time
 from starlette.templating import Jinja2Templates
 from jinja2 import Environment, FileSystemLoader
 
 from resonite_communities.clients.web.utils import filters
 
 env = Environment(loader=FileSystemLoader("resonite_communities/clients/web/templates"))
+
+env.globals["static_version"] = (os.environ.get("GIT_COMMIT") or str(int(time.time())))[:12]
 
 env.filters["formatdatetime"] = filters.format_datetime
 env.filters["detect_location"] = filters.detect_resonite_url

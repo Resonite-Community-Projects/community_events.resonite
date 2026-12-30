@@ -1,10 +1,10 @@
 {% extends "admin/base.html" %}
 {% block alpine_components_head %}
-<script src="/static/js/alpine/pages/admin_configuration.js"></script>
+<script src="/static/js/alpine/pages/admin_configuration.js?v={{ static_version }}"></script>
 {% endblock %}
 {% block extended_head %}
-<script src="/static/js/notification.js"></script>
-<link rel="stylesheet" type="text/css" href="/static/css/notification.css">
+<script src="/static/js/notification.js?v={{ static_version }}"></script>
+<link rel="stylesheet" type="text/css" href="/static/css/notification.css?v={{ static_version }}">
 <style>
 .field.has-addons .control {
     display: flex;
