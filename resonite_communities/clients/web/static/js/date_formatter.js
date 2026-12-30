@@ -22,6 +22,7 @@ function formatDatesOnLoad() {
 
     const dates_end = document.querySelectorAll(".date .end");
     dates_end.forEach((date_end) => {
+        if (!date_end.textContent.trim()) return
         const parsed_date = new Date(Date.parse(date_end.innerHTML + " UTC"));
         date_end.innerText = parsed_date.toLocaleDateString(
             'en-us', {
