@@ -110,34 +110,21 @@ If you are developing on a different device than where Resonite is running, you 
 2.  Search for `Remote: Local Port Host`.
 3.  Set this option to `allInterfaces`.
 
-### Direct connection without port (e.g., `resonite-communities.local` instead of `resonite-communities.local:8000`)
+### Accessing the site without port
 
-If you've configured your hosts file as explained in [Server Configuration](../deployment/server-configuration.md) and want to access services without specifying the port (e.g., `http://resonite-communities.local` instead of `http://resonite-communities.local:8000`), you'll need to redirect traffic from port 80 to the forwarded address provided by VSCode.
+The devcontainer publish port 80 (traefik) on `127.0.0.1`, so once the stack is running and your host file is
+set up as in [Server Configuration](../deployment/server-configuration.md), you can use `http://resonite-communities.local` directly.
 
-1.  In VSCode, go to the **PORTS** forwarding settings.
-2.  Note the "Forwarded Address" port for the service you want to access (e.g., 44677).
+The individual services are also forwarded on demand for debugging:
 
-#### Linux
+| Port | Service |
+|------|---------|
+| 8000 | API |
+| 8001 | Web client |
+| 8002 | Documentation |
+| 8081 | Traefik dashboard |
+| 5432 | PostgreSQL |
 
-On Linux, you can use `socat` to redirect traffic. Replace `<FORWARDED_ADDRESS_PORT>` with the actual port from VSCode.
-
-```console
-sudo socat TCP-LISTEN:80,fork,reuseaddr,bind=0.0.0.0 TCP:127.0.0.1:<FORWARDED_ADDRESS_PORT>
-```
-
-!!! danger "Local Only"
-    This `socat` setup only works locally. While `http://resonite-communities.local:8001` might work from a remote device, `http://resonite-communities.local` will not.
-
-#### Windows
-
-On Windows, you can use the built-in `netsh` command to forward ports. You will need to run this in an administrator command prompt. Replace `<FORWARDED_ADDRESS_PORT>` with the actual port from VSCode.
-
-```console
-netsh interface portproxy add v4tov4 listenport=80 listenaddress=0.0.0.0 connectport=<FORWARDED_ADDRESS_PORT> connectaddress=127.0.0.1
-```
-
-To remove the rule:
-
-```console
-netsh interface portproxy delete v4tov4 listenport=80 listenaddress=0.0.0.0
-```
+!!! note "Port 80 already in use"
+    If the container fails to start because port 80 is taken, free the port or change the host side of
+    `appPort` in `.devcontainer/devcontainer.json`.

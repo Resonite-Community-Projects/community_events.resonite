@@ -35,12 +35,21 @@
 	},
 
 	// Use 'forwardPorts' to make a list of ports inside the container available locally.
-	"forwardPorts": [8000],
+	"forwardPorts": [8000, 8001, 8002, 8081, 5432],
+
+	"portsAttributes": {
+		"8000": { "label": "API (community)" },
+		"8001": { "label": "Web client" },
+		"8002": { "label": "Docs" },
+		"8081": { "label": "Traefik dashboard" },
+		"5432": { "label": "Postgres (community)" }
+	},
 
 	// Use 'postCreateCommand' to run commands after the container is created.
 	"postCreateCommand": "pip install --user poetry",
 
-	"runArgs": ["--network=host"]
+	// The web front door only, and only for this machine: http://resonite-communities.local
+	"appPort": ["127.0.0.1:80:80"]
 
 	// Configure tool-specific properties.
 	// "customizations": {},
