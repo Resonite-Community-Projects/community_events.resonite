@@ -1,0 +1,43 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Resonite Communities//Dev mock feed//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:Dev mock feed
+BEGIN:VEVENT
+UID:dev-weekly-session@mock.local
+DTSTAMP:20260101T000000Z
+DTSTART:20260105T190000Z
+DTEND:20260105T210000Z
+RRULE:FREQ=WEEKLY
+SUMMARY:Weekly session (UTC)
+DESCRIPTION:Every Monday. Session link only in the location.
+LOCATION:Dev world res-steam://dev-world https://cloudx.azurewebsites.net/open/session/dev-world
+END:VEVENT
+BEGIN:VEVENT
+UID:dev-paris-biweekly@mock.local
+DTSTAMP:20260101T000000Z
+DTSTART;TZID=Europe/Paris:20260106T210000
+DTEND;TZID=Europe/Paris:20260106T223000
+RRULE:FREQ=WEEKLY;INTERVAL=2
+SUMMARY:Biweekly Paris evening
+DESCRIPTION:Tuesday 21:00 Paris time. Stored in UTC, so stored hour changes across the daylight saving switch.
+END:VEVENT
+BEGIN:VEVENT
+UID:dev-floating-monthly@mock.local
+DTSTAMP:20260101T000000Z
+DTSTART:20260114T200000
+DTEND:20260114T220000
+RRULE:FREQ=MONTHLY;BYDAY=2WE
+SUMMARY:Monthly floating time
+DESCRIPTION:Second Wednesday, no timezone. The collector reads it as UTC.
+END:VEVENT
+BEGIN:VEVENT
+UID:dev-allday-monthly@mock.local
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20260103
+DTEND;VALUE=DATE:20260104
+RRULE:FREQ=MONTHLY;BYDAY=1SA
+SUMMARY:Monthly all-day
+DESCRIPTION:First Saturday of the month, all day. Stored from midnight UTC.
+END:VEVENT
+END:VCALENDAR

@@ -28,7 +28,7 @@ The Resonite Community Events system is composed of several independent services
 Our Docker Compose setup utilizes `profiles` to group related services. This allows you to start only the components you need for a specific development task, saving resources.
 
 *   **`database`**: Contains the PostgreSQL database service. Essential for all other services.
-*   **`manager`**: Includes the `signals_manager` service, responsible for collecting and transmitting signals.
+*   **`manager`**: Includes the `signals_manager` service, responsible for collecting and transmitting signals. In the `local` and `dev` stacks it also includes an ICS feed to be used as mock for testing.
 *   **`clients`**: Includes the `api_client` (HTTP API) and `web_client` (Website) services.
 
 You can run the entire Docker Compose stack with:

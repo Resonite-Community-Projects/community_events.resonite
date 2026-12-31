@@ -224,6 +224,14 @@ services:
       - traefik.http.routers.dev_docs.entrypoints=websecure
       - traefik.http.routers.dev_docs.tls.certresolver=gandi
 
+  ics_feed_community:
+    image: nginx:alpine
+    restart: always
+    profiles:
+      - manager
+    volumes:
+      - ../shared/mock_feeds:/usr/share/nginx/html:ro
+
 secrets:
   postgres_password:
     environment: POSTGRES_PASSWORD
