@@ -65,3 +65,17 @@ class TestFormatDatetime:
         result = format_datetime("")
         assert isinstance(result, str)
         assert result == ""
+
+    def test_unparseable_string_is_returned_unchanged(self, format_datetime):
+        assert format_datetime("not a date") == "not a date"
+
+
+@pytest.fixture(scope='module')
+def parse_description(_patch_modules):
+    from resonite_communities.clients.web.utils.filters import parse_description
+    return parse_description
+
+class TestParseDescription:
+
+    def test_none_inpuyt_returns_empty_string(self, parse_description):
+        assert parse_description(None) == ""

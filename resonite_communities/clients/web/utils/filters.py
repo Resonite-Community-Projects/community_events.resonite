@@ -2,7 +2,9 @@ import re
 import traceback
 
 from datetime import datetime
-from resonite_communities.utils import logger
+from resonite_communities.utils.logger import get_logger
+
+logger = get_logger(__name__)
 
 re_cloudx_url_match_compiled = re.compile('(http|https):\/\/cloudx.azurewebsites.net[\w.,@?^=%&:\/~+#-]*[\w@?^=%&\/~+#-]')
 re_url_match_compiled = re.compile('((?:http|https):\/\/[\w_-]+(?:(?:\.[\w_-]+)+)[\w.,@?^=%&:\/~+#-]*[\w@?^=%&\/~+#-])')
@@ -40,7 +42,9 @@ def detect_resonite_community(event):
         )
     return event.get('community_name')
 
-def parse_desciption(desc):
+def parse_description(desc):
+    if not desc:
+        return ""
     try:
         desc = re.sub(
             re_url_match_compiled,
