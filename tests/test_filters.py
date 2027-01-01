@@ -77,5 +77,5 @@ def parse_description(_patch_modules):
 
 class TestParseDescription:
 
-    def test_none_inpuyt_returns_empty_string(self, parse_description):
+    def test_none_input_returns_empty_string(self, parse_description):
         assert parse_description(None) == ""
